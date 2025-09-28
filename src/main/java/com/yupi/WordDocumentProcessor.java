@@ -37,7 +37,7 @@ public class WordDocumentProcessor {
     private void processDocxDocument(String templatePath, String outputPath, Map<String, String> replacements) throws Exception {
         System.out.println("Processing .docx file: " + templatePath);
         System.out.println("Output path: " + outputPath);
-        
+
         try (FileInputStream fis = new FileInputStream(templatePath);
              XWPFDocument document = new XWPFDocument(fis)) {
 
@@ -46,7 +46,7 @@ public class WordDocumentProcessor {
             // Process paragraphs
             List<XWPFParagraph> paragraphs = document.getParagraphs();
             System.out.println("Found " + paragraphs.size() + " paragraphs");
-            
+
             for (XWPFParagraph paragraph : paragraphs) {
                 processParagraphSimple(paragraph, replacements);
             }
@@ -54,7 +54,7 @@ public class WordDocumentProcessor {
             // Process tables
             List<XWPFTable> tables = document.getTables();
             System.out.println("Found " + tables.size() + " tables");
-            
+
             for (XWPFTable table : tables) {
                 for (XWPFTableRow row : table.getRows()) {
                     for (XWPFTableCell cell : row.getTableCells()) {
@@ -68,7 +68,7 @@ public class WordDocumentProcessor {
             // Process headers
             List<XWPFHeader> headers = document.getHeaderList();
             System.out.println("Found " + headers.size() + " headers");
-            
+
             for (XWPFHeader header : headers) {
                 for (XWPFParagraph paragraph : header.getParagraphs()) {
                     processParagraphSimple(paragraph, replacements);
@@ -78,7 +78,7 @@ public class WordDocumentProcessor {
             // Process footers
             List<XWPFFooter> footers = document.getFooterList();
             System.out.println("Found " + footers.size() + " footers");
-            
+
             for (XWPFFooter footer : footers) {
                 for (XWPFParagraph paragraph : footer.getParagraphs()) {
                     processParagraphSimple(paragraph, replacements);
@@ -86,7 +86,7 @@ public class WordDocumentProcessor {
             }
 
             System.out.println("Saving document to: " + outputPath);
-            
+
             // Save document
             try (FileOutputStream fos = new FileOutputStream(outputPath)) {
                 document.write(fos);
@@ -105,52 +105,30 @@ public class WordDocumentProcessor {
             return;
         }
 
-        // Get the full paragraph text
-        StringBuilder paragraphText = new StringBuilder();
+        // 遍历每个run进行处理
         for (XWPFRun run : runs) {
-            String runText = run.getText(0);
-            if (runText != null) {
-                paragraphText.append(runText);
-            }
-        }
-        
-        String originalText = paragraphText.toString();
-        if (originalText == null || originalText.isEmpty()) {
-            return;
-        }
+            String text = run.getText(0);
+            if (text != null) {
+                String processedText = text;
+                boolean hasChanges = false;
 
-        // Check if any replacements are needed
-        boolean hasChanges = false;
-        String processedText = originalText;
-        
-        for (Map.Entry<String, String> entry : replacements.entrySet()) {
-            String originalPattern = entry.getKey();
-            String replacementText = entry.getValue();
-            
-            if (processedText.contains(originalPattern)) {
-                processedText = processedText.replace(originalPattern, replacementText);
-                hasChanges = true;
-                System.out.println("Replaced: '" + originalPattern + "' with '" + replacementText + "'");
-            }
-        }
+                // 执行替换
+                for (Map.Entry<String, String> entry : replacements.entrySet()) {
+                    String originalPattern = entry.getKey();
+                    String replacementText = entry.getValue();
 
-        // If no changes, return
-        if (!hasChanges) {
-            return;
-        }
+                    if (processedText.contains(originalPattern)) {
+                        processedText = processedText.replace(originalPattern, replacementText);
+                        hasChanges = true;
+                        System.out.println("Replaced: '" + originalPattern + "' with '" + replacementText + "'");
+                    }
+                }
 
-        // Use the simplest and most reliable method: replace text in the first run
-        // This preserves ALL formatting because we don't modify the run structure
-        if (!runs.isEmpty()) {
-            XWPFRun firstRun = runs.get(0);
-            
-            // Clear all runs except the first one
-            for (int i = 1; i < runs.size(); i++) {
-                runs.get(i).setText("", 0);
+                // 如果有变化，则更新文本
+                if (hasChanges) {
+                    run.setText(processedText, 0);
+                }
             }
-            
-            // Set the new text in the first run (preserves ALL its formatting)
-            firstRun.setText(processedText, 0);
         }
     }
 
@@ -159,15 +137,15 @@ public class WordDocumentProcessor {
      */
     private void processDocDocument(String templatePath, String outputPath, Map<String, String> replacements) throws Exception {
         System.out.println("Processing .doc file: " + templatePath);
-        
+
         try (FileInputStream fis = new FileInputStream(templatePath);
              HWPFDocument document = new HWPFDocument(fis)) {
 
             Range range = document.getRange();
             String documentText = range.text();
-            
+
             String processedText = documentText;
-            
+
             // Execute all replacements
             for (Map.Entry<String, String> entry : replacements.entrySet()) {
                 String originalText = entry.getKey();
@@ -177,10 +155,10 @@ public class WordDocumentProcessor {
                     System.out.println("Replaced: '" + originalText + "' with '" + replacementText + "'");
                 }
             }
-            
+
             // Replace the entire document text
             range.replaceText(documentText, processedText);
-            
+
             // Save document
             try (FileOutputStream fos = new FileOutputStream(outputPath)) {
                 document.write(fos);
@@ -197,12 +175,12 @@ public class WordDocumentProcessor {
         boolean exists = file.exists();
         boolean readable = file.canRead();
         boolean validFormat = filePath.toLowerCase().endsWith(".docx") || filePath.toLowerCase().endsWith(".doc");
-        
+
         System.out.println("Validating template file: " + filePath);
         System.out.println("  Exists: " + exists);
         System.out.println("  Readable: " + readable);
         System.out.println("  Valid format: " + validFormat);
-        
+
         return exists && readable && validFormat;
     }
 
@@ -212,19 +190,19 @@ public class WordDocumentProcessor {
     public boolean validateOutputPath(String filePath) {
         File file = new File(filePath);
         File parentDir = file.getParentFile();
-        
+
         if (parentDir == null) {
             System.out.println("Output path validation failed: No parent directory");
             return false;
         }
-        
+
         boolean parentExists = parentDir.exists();
         boolean parentWritable = parentDir.canWrite();
-        
+
         System.out.println("Validating output path: " + filePath);
         System.out.println("  Parent exists: " + parentExists);
         System.out.println("  Parent writable: " + parentWritable);
-        
+
         return parentExists && parentWritable;
     }
 }

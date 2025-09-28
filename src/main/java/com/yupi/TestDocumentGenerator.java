@@ -9,10 +9,10 @@ import java.io.IOException;
  * Advanced test document generator for creating sample Word documents with comprehensive formatting
  */
 public class TestDocumentGenerator {
-    
+
     public static void createAdvancedSampleDocument(String filePath) throws IOException {
         XWPFDocument document = new XWPFDocument();
-        
+
         // Create title with comprehensive formatting
         XWPFParagraph titleParagraph = document.createParagraph();
         titleParagraph.setAlignment(ParagraphAlignment.CENTER);
@@ -23,16 +23,16 @@ public class TestDocumentGenerator {
         titleRun.setFontFamily("Arial");
         titleRun.setColor("0000FF"); // Blue color
         // titleRun.setTextHightlightColor(HighlightColor.YELLOW);
-        
+
         // Create content paragraph with mixed formatting
         XWPFParagraph contentParagraph = document.createParagraph();
-        
+
         // First part - normal text
         XWPFRun normalRun = contentParagraph.createRun();
         normalRun.setText("Dear ");
         normalRun.setFontFamily("Times New Roman");
         normalRun.setFontSize(12);
-        
+
         // Second part - placeholder with bold formatting
         XWPFRun boldRun = contentParagraph.createRun();
         boldRun.setText("[Name]");
@@ -40,22 +40,22 @@ public class TestDocumentGenerator {
         boldRun.setFontFamily("Times New Roman");
         boldRun.setFontSize(12);
         boldRun.setColor("FF0000"); // Red color
-        
+
         // Third part - normal text
         XWPFRun normalRun2 = contentParagraph.createRun();
         normalRun2.setText(",\n\nThis is an advanced sample document for testing comprehensive text replacement functionality.\n\n");
         normalRun2.setFontFamily("Times New Roman");
         normalRun2.setFontSize(12);
-        
+
         // Create a comprehensive table
         XWPFTable table = document.createTable(4, 3);
-        
+
         // Table header with background color
         XWPFTableRow headerRow = table.getRow(0);
         headerRow.getCell(0).setText("Field");
         headerRow.getCell(1).setText("Value");
         headerRow.getCell(2).setText("Status");
-        
+
         // Bold formatting for header with background
         for (XWPFTableCell cell : headerRow.getTableCells()) {
             cell.setColor("CCCCCC"); // Gray background
@@ -68,23 +68,23 @@ public class TestDocumentGenerator {
                 }
             }
         }
-        
+
         // Table data rows with various formatting
         XWPFTableRow row1 = table.getRow(1);
         row1.getCell(0).setText("Date:");
         row1.getCell(1).setText("[Date]");
         row1.getCell(2).setText("Active");
-        
+
         XWPFTableRow row2 = table.getRow(2);
         row2.getCell(0).setText("Company:");
         row2.getCell(1).setText("[Company]");
         row2.getCell(2).setText("Pending");
-        
+
         XWPFTableRow row3 = table.getRow(3);
         row3.getCell(0).setText("Position:");
         row3.getCell(1).setText("[Position]");
         row3.getCell(2).setText("Confirmed");
-        
+
         // Add formatting to data cells
         for (int i = 1; i < 4; i++) {
             XWPFTableRow row = table.getRow(i);
@@ -97,7 +97,7 @@ public class TestDocumentGenerator {
                 }
             }
         }
-        
+
         // Create italic text with underline
         XWPFParagraph italicParagraph = document.createParagraph();
         XWPFRun italicRun = italicParagraph.createRun();
@@ -107,7 +107,7 @@ public class TestDocumentGenerator {
         italicRun.setFontFamily("Times New Roman");
         italicRun.setFontSize(12);
         italicRun.setColor("800080"); // Purple color
-        
+
         // Create strikethrough text
         XWPFParagraph strikeParagraph = document.createParagraph();
         XWPFRun strikeRun = strikeParagraph.createRun();
@@ -116,7 +116,7 @@ public class TestDocumentGenerator {
         strikeRun.setFontFamily("Arial");
         strikeRun.setFontSize(11);
         strikeRun.setColor("808080"); // Gray color
-        
+
         // Create small caps text
         XWPFParagraph smallCapsParagraph = document.createParagraph();
         XWPFRun smallCapsRun = smallCapsParagraph.createRun();
@@ -125,7 +125,7 @@ public class TestDocumentGenerator {
         smallCapsRun.setFontFamily("Arial");
         smallCapsRun.setFontSize(12);
         smallCapsRun.setBold(true);
-        
+
         // Create signature with comprehensive formatting
         XWPFParagraph signatureParagraph = document.createParagraph();
         signatureParagraph.setAlignment(ParagraphAlignment.RIGHT);
@@ -137,15 +137,15 @@ public class TestDocumentGenerator {
         signatureRun.setBold(true);
         signatureRun.setColor("000080"); // Navy blue
         // signatureRun.setTextHightlightColor(HighlightColor.LIGHT_BLUE);
-        
+
         // Save document
         try (FileOutputStream out = new FileOutputStream(filePath)) {
             document.write(out);
         }
-        
+
         document.close();
     }
-    
+
     public static void main(String[] args) {
         try {
             createAdvancedSampleDocument("advanced_sample_template.docx");
